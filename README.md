@@ -20,7 +20,9 @@ npm run build:ghpages  # build for https://<user>.github.io/The-Portfolio/
 - **GitHub Pages** — `.github/workflows/deploy.yml` lints, runs unit and browser tests, builds with
   `--base=/The-Portfolio/` and publishes `dist/` to `gh-pages` on every push to `main`.
   `public/404.html` redirects deep links (e.g. `/case-studies/...`) back to the SPA.
-- **Netlify / other root hosts** — use `npm run build`; `public/_redirects` provides the SPA fallback.
+- **Vercel** — builds every push with `npm run build`; `vercel.json` serves the app for `/case-studies/...` links.
+- **Netlify / other root hosts** — use `npm run build`; `public/_redirects` provides the SPA fallback on Netlify,
+  and `public/404.html` covers static hosts that serve it for missing pages.
 
 The deploy base is set at build time (`vite build --base=...`). All internal links and
 the resume URL go through `src/lib/paths.js`, so never hardcode `/The-Portfolio/`.

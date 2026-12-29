@@ -41,7 +41,8 @@ export default function HeroSection() {
     const ctx = gsap.context(() => {
       gsap.timeline({ defaults: { ease: "power4.out" } })
         .fromTo(".hero-status", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 })
-        .fromTo(".name-reveal", { opacity: 0, y: 44, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.9 }, "-=0.15")
+        // Negative insets leave room for glyphs that overhang the tight line box ("J", "y").
+        .fromTo(".name-reveal", { opacity: 0, y: 44, clipPath: "inset(0 -10% 100% -10%)" }, { opacity: 1, y: 0, clipPath: "inset(0 -10% -20% -10%)", duration: 0.9, clearProps: "clipPath" }, "-=0.15")
         .fromTo(".hero-intro", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55 }, "-=0.35")
         .fromTo(".hero-actions", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, "-=0.25")
         .fromTo(".hero-recruiter", { opacity: 0 }, { opacity: 1, duration: 0.4 }, "-=0.2")
