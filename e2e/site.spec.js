@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 
 const SLUGS = [
   "cloud-armor-load-balancing",
@@ -44,6 +45,35 @@ test("GitHub Pages redirect query restores the real URL", async ({ page }) => {
   await page.goto("?/case-studies/cicd-release-pipeline");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("CI/CD");
   expect(new URL(page.url()).pathname).toBe("/The-Portfolio/case-studies/cicd-release-pipeline");
+});
+
+// Deep links hit 404.html on hosts without an SPA rewrite; it must bounce to the
+// site root exactly once, wherever the site is mounted.
+for (const { host, root } of [
+  { host: "https://jeevanrobin.github.io", root: "/The-Portfolio/" },
+  { host: "https://portfolio.example", root: "/" },
+]) {
+  test(`404.html sends ${host} deep links to the site root without looping`, async ({ page }) => {
+    const notFound = readFileSync("public/404.html", "utf8");
+    const visits = [];
+    await page.route(`${host}/**`, route => {
+      const { pathname, search } = new URL(route.request().url());
+      visits.push(pathname + search);
+      if (pathname === root) return route.fulfill({ contentType: "text/html", body: "<h1>home</h1>" });
+      if (visits.length > 5) return route.abort(); // looping
+      return route.fulfill({ status: 404, contentType: "text/html", body: notFound });
+    });
+    await page.goto(`${host}${root}case-studies/cicd-release-pipeline`, { waitUntil: "commit" });
+    await expect(page.getByRole("heading", { name: "home" })).toBeVisible();
+    expect(visits).toEqual([`${root}case-studies/cicd-release-pipeline`, `${root}?/case-studies/cicd-release-pipeline`]);
+  });
+}
+
+test("hero name is not clipped once the intro animation ends", async ({ page }) => {
+  await page.goto("./");
+  const name = page.getByRole("heading", { level: 1 });
+  await expect(name).toHaveAttribute("style", /opacity: 1(;|$)/);
+  await expect(name).toHaveCSS("clip-path", "none");
 });
 
 test("every project card links to an existing case study", async ({ page }) => {
